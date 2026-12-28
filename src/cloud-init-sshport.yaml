@@ -1,0 +1,7 @@
+#cloud-config
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-ssh-port.conf
+    content: |
+      Port 2222
+runcmd:
+  - systemctl restart ssh
