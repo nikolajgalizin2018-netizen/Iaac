@@ -17,37 +17,33 @@
 
 `src/Vagrantfile`: box `bento/ubuntu-24.04`, shell-провижининг ставит Docker Engine и compose-плагин.
 
-{f}text
-$ vagrant ssh -c 'docker version && docker compose version'
-Docker Engine - Community 29.10.2
-Docker Compose version v5.8.1
-{f} .
+| Проверка (внутри ВМ) | Результат |
+|---|---|
+| `docker version` | Docker Engine - Community 29.10.2 (Client и Server) |
+| `docker compose version` | Docker Compose version v5.8.1 |
 
-## Задача 3.  Образ в Yandex Cloud через Packer
+## Задача 3. Образ в Yandex Cloud через Packer
 
 `src/mydebian.json.pkr.hcl` — builder `yandex`:
 
 - `source_image_family = "debian-12"`
-- `image_name = "mydebian-docker-{{{{timestamp}}}}"`, `image_family = "mydebian-docker"`
+- `image_name = "mydebian-docker-{{timestamp}}"`, `image_family = "mydebian-docker"`
 - provisioner `shell` → `src/scripts/install-docker.sh` (инструкция Docker для Debian + `htop`, `tmux`, `DEBIAN_FRONTEND=noninteractive`)
 
-Результат сборки:
+Результат сборки и проверки образа:
 
-{f}text
---> mydebian-docker.yandex.debian: A disk image was created: mydebian-docker-1798462540 (id: fd827gpvs1vucui9tk74) with family name mydebian-docker
-{f}
+| Параметр | Значение |
+|---|---|
+| Образ | mydebian-docker-1798462540 |
+| ID образа | fd827gpvs1vucui9tk74 |
+| Family | mydebian-docker |
+| `sudo docker version` (в ВМ из образа) | Docker Engine 29.10.2 |
+| `docker compose version` | Docker Compose version v5.8.1 |
+| `htop --version` | 3.2.2 |
+| `tmux -V` | 3.3a |
 
 Проверка образа: `yc compute image list --folder-id b1gibihuk405q7d14k3e`.
-Из образа создана минимальная ВМ (2 vCPU, 2 GiB), вход по ssh:
-
-{f}text
-$ sudo docker version && sudo docker compose version && htop --version && tmux -V
-Docker Engine - Community 29.10.2
-Docker Compose version v5.8.1
-htop 3.2.2
-tmux 3.3a
-{f}
-
+Из образа создана минимальная ВМ (2 vCPU, 2 GiB), вход по ssh.
 ВМ и образ после проверки удалены.
 
 ## Особенности стенда
@@ -68,4 +64,4 @@ tmux 3.3a
 
 ![screenshot-1](screenshot-1.png)
 
-![screenshot-2](screenshot-2.png) 
+![screenshot-2](screenshot-2.png)
